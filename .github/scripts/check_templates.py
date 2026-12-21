@@ -25,8 +25,7 @@ for name, spec in params.items():
         errors.append(f"template parameter '{name}' has no default and the wizard doesn't set it")
 
 # Built-in role IDs, from Microsoft's list (learn.microsoft.com/azure/role-based-access-control/built-in-roles).
-# A wrong ID makes the deployment fail with RoleDefinitionDoesNotExist. Run scripts/preflight.sh to check
-# them against a real subscription.
+# A wrong ID makes the deployment fail with RoleDefinitionDoesNotExist.
 BUILT_IN_ROLES = {
     "contributor": "b24988ac-6180-42a0-ab88-20f7382dd24c",                 # Contributor
     "storageBlobDataOwner": "b7e6dc6d-f1e8-4753-8033-0f276bb0955b",        # Storage Blob Data Owner
