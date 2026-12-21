@@ -34,6 +34,7 @@ You choose one or both parts on the first page of the wizard.
 | --- | --- | --- |
 | Basics | Subscription, resource group | Use a new resource group; deleting it later removes everything. |
 | Basics | What do you want to deploy? | Collector, Visualization, or both (at least one). |
+| Basics | Existing suffix (only to update) | Leave empty for a new deployment: it gets a new random suffix, so names never clash with recently deleted resources. To update a deployment, enter its suffix. |
 | Collector | Azure region | Lists only regions that currently offer Azure Functions Flex Consumption. |
 | Collector | Verkada organization region | Sets the API address: US `api.verkada.com`, Ohio `api.oh.verkada.com`, EU `api.eu.verkada.com`, Australia `api.au.verkada.com`, GovCloud `api.verkadagov.com`. |
 | Collector | Verkada API key | Hidden as you type; stored only in Key Vault. |
@@ -63,19 +64,21 @@ It answers with how many events it stored, or with the error if Verkada or Cosmo
 provider *Microsoft Entra ID*, their email, role `reviewer`, expiry up to 168 hours. Send them the
 link. The free plan allows 25 invited users. Remove someone in the same place.
 
-**Change the API key or settings.** Run the button again with the same resource group and new
-values. Everything is updated in place and the data is kept. (Or update secret `verkada-api-key` in
+**Change the API key or settings.** Run the button again with the same resource group, enter the
+deployment's suffix under "Existing suffix (only to update)", and the new values. Everything is updated
+in place and the data is kept. The suffix is in the deployment's Outputs as `nameSuffix`, and at the
+end of every resource name (`verkada-func-<suffix>`). (Or update secret `verkada-api-key` in
 the Key Vault; this needs the *Key Vault Secrets Officer* role.)
 
-**Update to the latest version.** Run the button again with the same resource group. It installs the
-newest release.
+**Update to the latest version.** Run the button again with the same resource group and the existing
+suffix. It installs the newest release.
 
 ## Delete everything
 
 1. Portal → Resource groups → your group → **Delete resource group**.
-2. Portal → Key vaults → **Manage deleted vaults** → select `kv-verkada-…` → **Purge**. Key Vault keeps
-   deleted vaults for 7 days, and a vault with the same name blocks redeploying to a resource group
-   with the same name until it's purged.
+2. Optional: portal → Key vaults → **Manage deleted vaults** → select `kv-verkada-…` → **Purge**. Key
+   Vault keeps deleted vaults for 7 days. A new deployment uses a new suffix, so a leftover vault
+   doesn't block it; purging just tidies up.
 
 Deleting the Cosmos DB account frees the subscription's free-tier slot (this can take a few minutes).
 
@@ -124,7 +127,7 @@ To try a wizard change before merging, paste `createUiDefinition.json` into the
 | Symptom | Fix |
 | --- | --- |
 | Deployment fails on the Cosmos DB account mentioning free tier | The subscription already has a free-tier account: run again with free tier **No**. |
-| Deployment fails on the Key Vault: "already exists in deleted state" | Purge the deleted vault (see Delete everything), then run again. |
+| Deployment fails with Conflict, or "already exists in deleted state" | You entered the suffix of a deployment whose resources were deleted. Leave the suffix empty for a fresh deployment, or purge the deleted vault / wait for the Cosmos DB deletion to finish. |
 | Deployment fails on `onedeploy` | The code package couldn't be downloaded: check the repo has a release (Releases, right side of the repo page) with `function.zip`. If it does, the Function's storage access wasn't active yet: run the button again with the same values. |
 | Deployment fails on `verkada-publish-dashboard-…` | Open that resource → Logs for the reason; run the button again. |
 | Dashboard says "You don't have access yet" | Accept your invitation, or invite yourself under Role management. |

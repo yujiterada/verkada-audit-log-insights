@@ -38,6 +38,34 @@
             }
           }
         ]
+      },
+      {
+        "name": "update",
+        "type": "Microsoft.Common.Section",
+        "label": "New deployment or update?",
+        "elements": [
+          {
+            "name": "suffixInfo",
+            "type": "Microsoft.Common.TextBlock",
+            "visible": true,
+            "options": {
+              "text": "Every resource name ends in a short suffix (for example verkada-func-k3x9q2). A new deployment gets a new random suffix, so it never clashes with resources you deleted recently. To update an existing deployment instead, enter its suffix: it's in that deployment's Outputs as nameSuffix, or at the end of its resource names."
+            }
+          },
+          {
+            "name": "suffix",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Existing suffix (only to update)",
+            "placeholder": "leave empty for a new deployment",
+            "toolTip": "Leave empty to create a new deployment. Enter the suffix of an existing deployment (e.g. ylk5rk) to update it in place.",
+            "constraints": {
+              "required": false,
+              "regex": "^([a-z0-9]{4,8})?$",
+              "validationMessage": "4 to 8 lowercase letters or digits, or leave empty."
+            },
+            "visible": true
+          }
+        ]
       }
     ],
     "steps": [
@@ -256,6 +284,7 @@
       "deployCollector": "[basics('components').collector]",
       "deployVisualization": "[basics('components').visualization]",
       "location": "[if(basics('components').collector, steps('collector').region, location())]",
+      "nameSuffix": "[if(empty(basics('update').suffix), toLower(substring(replace(guid(), '-', ''), 0, 6)), basics('update').suffix)]",
       "verkadaRegion": "[if(basics('components').collector, steps('collector').verkadaRegion, 'US')]",
       "verkadaApiKey": "[if(basics('components').collector, steps('collector').apiKey, '')]",
       "retentionDays": "[if(basics('components').collector, steps('collector').retention, -1)]",

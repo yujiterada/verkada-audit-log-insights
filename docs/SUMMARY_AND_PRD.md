@@ -81,7 +81,7 @@ Verkada API (region URL) ─► Function (timer 15 min, Python 3.11) ─► Cosm
 | W4 | Visualization: dashboard admin email; existing Cosmos DB account when deployed without the Collector. | Built |
 | W5 | Verkada region sets the API URL: US `api.verkada.com`, OHIO `api.oh.verkada.com`, EU `api.eu.verkada.com`, AU `api.au.verkada.com`, GOV `api.verkadagov.com`. | Built |
 | W6 | Outputs: dashboard URL and the admin's invitation link. | Built |
-| W7 | Re-running the button with the same resource group updates in place and keeps the data. | Built |
+| W7 | Each new deployment gets a random 6-character name suffix, so it never clashes with recently deleted resources (Cosmos DB deletion, Key Vault soft delete). Re-running with the same resource group and the existing suffix updates in place and keeps the data. | Built |
 
 ### Ingestion
 | ID | Requirement | Status |
@@ -146,7 +146,7 @@ lookups. Business hours and time zone: set per viewer under ⚙ Settings (defaul
 | Visualization | Static Web App (Free) | `verkada-dash-<suffix>`, region = nearest offering Static Web Apps |
 | Visualization | Managed identity + deployment script | `verkada-publisher-<suffix>`, `verkada-publish-dashboard-<suffix>` (container removed after success) |
 
-`<suffix>` is derived from the resource group, so names are stable across re-runs.
+`<suffix>` is random per new deployment (shown in Outputs as `nameSuffix`); enter it in the wizard to update that deployment.
 
 ---
 

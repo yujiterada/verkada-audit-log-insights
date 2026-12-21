@@ -26,6 +26,14 @@
         "description": "Region for the collector. Must offer Azure Functions Flex Consumption."
       }
     },
+    "nameSuffix": {
+      "type": "string",
+      "defaultValue": "",
+      "maxLength": 8,
+      "metadata": {
+        "description": "Suffix added to every resource name (4-8 lowercase letters or digits). The wizard picks a new random one for each new deployment, so names of recently deleted resources never clash. To update an existing deployment, pass its suffix (the deployment output 'nameSuffix'). Empty = derived from the resource group."
+      }
+    },
     "verkadaRegion": {
       "type": "string",
       "defaultValue": "US",
@@ -93,7 +101,7 @@
     }
   },
   "variables": {
-    "suffix": "[take(uniqueString(resourceGroup().id), 6)]",
+    "suffix": "[if(empty(parameters('nameSuffix')), take(uniqueString(resourceGroup().id), 6), toLower(parameters('nameSuffix')))]",
     "tags": {
       "project": "verkada-audit-log-insights"
     },
@@ -549,6 +557,10 @@
     }
   ],
   "outputs": {
+    "nameSuffix": {
+      "type": "string",
+      "value": "[variables('suffix')]"
+    },
     "dashboardUrl": {
       "condition": "[parameters('deployVisualization')]",
       "type": "string",
