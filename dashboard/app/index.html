@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verkada Audit Log Visualizer</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script src="/d3.min.js" defer></script>
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="vk">
+  <header id="top">
+    <div class="vk-title">
+      <h1>Verkada Audit Log Visualizer</h1>
+    </div>
+    <div class="vk-who"><span id="vk-user"></span>
+      <button class="vk-icon-btn" type="button" id="vk-settings-btn" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+      <a href="/.auth/logout?post_logout_redirect_uri=/">Sign out</a></div>
+  </header>
+
+  <section class="vk-card" id="timeline" aria-label="Timeline and time range">
+    <div class="vk-tl-head">
+      <div class="vk-tl-tools">
+        <div class="vk-picker-wrap">
+          <span class="vk-tz" id="vk-tz"></span>
+          <button class="vk-picker" type="button" id="vk-picker" aria-haspopup="menu" aria-expanded="false" aria-controls="vk-picker-menu">
+            <span class="vk-pick-chip" id="vk-pick-chip">1w</span><span id="vk-pick-label">Past 7 Days</span>
+            <svg class="vk-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+          </button>
+          <div class="vk-picker-menu" id="vk-picker-menu" role="menu" aria-label="Time range" hidden>
+            <div id="vk-presets"></div>
+            <button class="vk-pick-row" type="button" role="menuitem" id="vk-open-calendar">
+              <span class="vk-pick-chip"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor"/></svg></span>Select from calendar…
+            </button>
+            <form class="vk-calendar" id="vk-calendar" hidden>
+              <label>From <input class="vk-input" type="datetime-local" id="vk-cal-start" required></label>
+              <label>To <input class="vk-input" type="datetime-local" id="vk-cal-end" required></label>
+              <p class="vk-cal-error" id="vk-cal-error" role="alert"></p>
+              <button class="vk-btn" type="submit">Apply</button>
+            </form>
+          </div>
+        </div>
+        <div class="vk-seg" role="group" aria-label="Move the time range">
+          <button class="vk-icon-btn" type="button" id="vk-back" aria-label="Earlier (same length)" title="Earlier"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6 5 12l6 6M19 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="vk-icon-btn" type="button" id="vk-forward" aria-label="Later (same length)" title="Later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 6 6 6-6 6M5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <button class="vk-icon-btn vk-boxed" type="button" id="vk-zoom-out" aria-label="Zoom out (double the range)" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 15.5 5 5M7.5 10.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <button class="vk-icon-btn vk-boxed" type="button" id="vk-refresh" aria-label="Refresh data" title="Refresh data">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="vk-chart vk-tl dash-skeleton" data-draw="timeline" data-source="by_time"></div>
+    <p class="vk-status" id="vk-status" role="status" aria-live="polite" hidden></p>
+    <div class="vk-chips" data-draw="chips" aria-label="Active filters"></div>
+  </section>
+
+  <section class="vk-grid" id="breakdowns" aria-label="Breakdowns">
+    <div class="vk-card" id="box-sites" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Busiest sites</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Busiest sites" aria-describedby="info-busiest-sites"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-busiest-sites">Number of events at each site, counting events tied to a camera or other device. Click a site to filter the page to it.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-sites" data-for="bars-sites" placeholder="Search sites" aria-label="Search sites">
+      <div class="vk-bars dash-skeleton" data-draw="bars-sites" data-source="by_site"></div>
+    </div>
+    <div class="vk-card" id="box-events" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Event types</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Event types" aria-describedby="info-event-types"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-event-types">Number of events of each type, such as logins, live streams and footage views. Click a type to filter the page to it.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-events" data-for="bars-events" placeholder="Search event types" aria-label="Search event types">
+      <div class="vk-bars dash-skeleton" data-draw="bars-events" data-source="by_event"></div>
+    </div>
+    <div class="vk-card" id="box-users" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Most active users</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most active users" aria-describedby="info-most-active-users"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-active-users">Number of events by each user. Click a user to filter the page to them.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-users" data-for="bars-users" placeholder="Search name or email" aria-label="Search users">
+      <div class="vk-bars dash-skeleton" data-draw="bars-users" data-source="by_user"></div>
+    </div>
+    <div class="vk-card" id="box-watch-sites" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Most watched sites</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most watched sites" aria-describedby="info-most-watched-sites"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-watched-sites">Total live-stream watch time at each site, from "Live Stream Started" durations. Click a site to see who watched there.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-watch-sites" data-for="bars-watch-sites" placeholder="Search sites" aria-label="Search sites by watch time">
+      <div class="vk-bars dash-skeleton" data-draw="bars-watch-sites" data-source="by_watch_site"></div>
+    </div>
+    <div class="vk-card" id="box-watch-cameras" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Most watched cameras</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most watched cameras" aria-describedby="info-most-watched-cameras"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-watched-cameras">Total live-stream watch time per camera, shown as device name (camera name). Click a camera to see who watched it.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-watch-cameras" data-for="bars-watch-cameras" placeholder="Search cameras" aria-label="Search cameras by watch time">
+      <div class="vk-bars dash-skeleton" data-draw="bars-watch-cameras" data-source="by_watch_camera"></div>
+    </div>
+    <div class="vk-card" id="box-watch-users" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Top viewers</h3>
+        <div class="vk-legend" aria-hidden="true"><span><i class="vk-sw-live"></i>Live</span><span><i class="vk-sw-warn"></i>Recorded</span></div>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Top viewers" aria-describedby="info-top-viewers"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-top-viewers">Total watch time per user: live streams in blue ("Live Stream Started") plus recorded footage in orange ("Video History Streamed"), from each event's duration. The number is the total. Hover a name for the split; click to filter the page to them.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-watch-users" data-for="bars-watch-users" placeholder="Search name or email" aria-label="Search users by watch time">
+      <div class="vk-bars dash-skeleton" data-draw="bars-watch-users" data-source="by_watch_user"></div>
+    </div>
+    <div class="vk-card" id="box-changes" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Settings changes</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Settings changes" aria-describedby="info-settings-changes"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-settings-changes">Events that created, updated, deleted, granted or revoked something (users, roles, devices, settings, API keys), per user. Hover a name to see what they changed; click to filter to them.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-changes" data-for="bars-changes" placeholder="Search name or email" aria-label="Search users who changed settings">
+      <div class="vk-bars dash-skeleton" data-draw="bars-changes" data-source="by_change_user"></div>
+    </div>
+    <div class="vk-card" id="box-lookback" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Oldest footage viewed</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Oldest footage viewed" aria-describedby="info-oldest-footage-viewed"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-oldest-footage-viewed">How far back into recorded footage each user went, measured from when they watched it. Looking far back is worth a reason. Click a user to filter to them.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-lookback" data-for="bars-lookback" placeholder="Search name or email" aria-label="Search users by footage look-back">
+      <div class="vk-bars dash-skeleton" data-draw="bars-lookback" data-source="by_lookback_user"></div>
+    </div>
+    <div class="vk-card" id="box-ip-spread" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Users on multiple IPs</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Users on multiple IPs" aria-describedby="info-users-on-multiple-ips"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-users-on-multiple-ips">Number of different IP addresses each user worked from (unknown and 127.0.0.1 left out). Many can mean a shared login or access from unusual places. Hover a name for the addresses.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-ip-spread" data-for="bars-ip-spread" placeholder="Search name or email" aria-label="Search users by number of IP addresses">
+      <div class="vk-bars dash-skeleton" data-draw="bars-ip-spread" data-source="by_ip_spread"></div>
+    </div>
+    <div class="vk-card" id="box-ips" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Top IP addresses</h3>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Top IP addresses" aria-describedby="info-top-ip-addresses"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-top-ip-addresses">Number of events from each IP address. 127.0.0.1 is Verkada's own system. Click an address to filter the page to it.</span></span>
+      </div>
+      <input class="vk-search" type="search" id="search-ips" data-for="bars-ips" placeholder="Search IP addresses" aria-label="Search IP addresses">
+      <div class="vk-bars dash-skeleton" data-draw="bars-ips" data-source="by_ip"></div>
+    </div>
+    <div class="vk-card vk-span2" id="box-hours" data-embeddable>
+      <div class="vk-head vk-box-head">
+        <h3>Views by hour</h3>
+        <div class="vk-legend"><span><i class="vk-sw-muted"></i>Business hours</span><span><i class="vk-sw-warn"></i>After hours</span></div>
+        <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Views by hour" aria-describedby="info-hours"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-hours">Camera and footage views by hour of day, in the time zone set under ⚙ Settings. After-hours views (outside business hours, and weekends unless turned off in Settings) are highlighted. Click an hour to filter.</span></span>
+      </div>
+      <div class="vk-chart dash-skeleton" data-draw="hours" data-source="by_hour"></div>
+    </div>
+  </section>
+
+  <section class="vk-card" id="review" data-embeddable>
+    <div class="vk-head">
+      <h2>Review signals</h2>
+      <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Review signals" aria-describedby="info-review"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-review">Usage patterns worth a second look: after-hours views, long live views, old footage, exports and people lookups. A signal is not proof of misuse.</span></span>
+    </div>
+    <input class="vk-search" type="search" id="search-review" data-for="review-rows" placeholder="Search users" aria-label="Search review signals">
+    <div class="vk-tablewrap">
+      <table class="vk-table" data-source="review" data-row-key="user_label">
+        <thead><tr>
+          <th data-field="user_label">User</th>
+          <th class="num" data-field="score">Score</th>
+          <th class="num" data-field="views">Views</th>
+          <th class="num" data-field="after_hours_views">After hours</th>
+          <th class="num" data-field="long_views">Long live views</th>
+          <th class="num" data-field="old_footage">Old footage</th>
+          <th class="num" data-field="exports">Exports</th>
+          <th class="num" data-field="cameras">Cameras</th>
+          <th class="num" data-field="people_lookups">People lookups</th>
+        </tr></thead>
+        <tbody data-draw="review-rows"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary>How the signals are worked out</summary>
+      <ul data-draw="rules"></ul>
+    </details>
+  </section>
+
+</div>
+
+<dialog class="vk-dialog" id="vk-settings" aria-labelledby="vk-settings-title">
+  <form id="vk-settings-form">
+    <h2 id="vk-settings-title">Settings</h2>
+    <label class="vk-field">Time zone
+      <select class="vk-input" id="vk-set-tz"></select>
+      <span class="vk-hint" id="vk-set-preview"></span>
+    </label>
+    <fieldset class="vk-field">
+      <legend>Business hours</legend>
+      <div class="vk-row"><select class="vk-input" id="vk-set-start" aria-label="Business hours start"></select><span>to</span><select class="vk-input" id="vk-set-end" aria-label="Business hours end"></select></div>
+      <label class="vk-check"><input type="checkbox" id="vk-set-weekends"> Weekends count as after hours</label>
+    </fieldset>
+    <p class="vk-hint">Used for every time on this page, Views by hour, and the after-hours review signals. Saved in this browser only.</p>
+    <p class="vk-cal-error" id="vk-set-error" role="alert"></p>
+    <div class="vk-dialog-actions">
+      <button class="vk-btn vk-btn-quiet" type="button" id="vk-set-reset">Reset to defaults</button>
+      <span class="vk-spacer"></span>
+      <button class="vk-btn" type="button" id="vk-set-cancel">Cancel</button>
+      <button class="vk-btn vk-btn-primary" type="submit">Save</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

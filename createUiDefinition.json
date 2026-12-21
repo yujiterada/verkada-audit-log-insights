@@ -1,0 +1,267 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/0.1.2-preview/CreateUIDefinition.MultiVm.json#",
+  "handler": "Microsoft.Azure.CreateUIDef",
+  "version": "0.1.2-preview",
+  "parameters": {
+    "config": {
+      "isWizard": true,
+      "basics": {
+        "description": "**Verkada Audit Log Visualizer** collects your Verkada audit logs every 15 minutes into your own Azure subscription and shows them on an invite-only dashboard. Everything is created in the resource group you choose here, so deleting that group removes it all.",
+        "location": {
+          "label": "Resource group region",
+          "toolTip": "Where the resource group itself is recorded. The collector's region is chosen on the next page from the regions that support it."
+        }
+      }
+    },
+    "basics": [
+      {
+        "name": "components",
+        "type": "Microsoft.Common.Section",
+        "label": "What do you want to deploy?",
+        "elements": [
+          {
+            "name": "collector",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "Verkada Audit Log Collector",
+            "toolTip": "Key Vault for the API key, an Azure Function that collects audit logs every 15 minutes, and Cosmos DB to store them.",
+            "defaultValue": true
+          },
+          {
+            "name": "visualization",
+            "type": "Microsoft.Common.CheckBox",
+            "label": "Verkada Audit Log Visualization",
+            "toolTip": "The invite-only dashboard (Azure Static Web App) that reads the audit logs from Cosmos DB.",
+            "defaultValue": true,
+            "constraints": {
+              "required": "[not(basics('components').collector)]",
+              "validationMessage": "Tick at least one of the two."
+            }
+          }
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "name": "collector",
+        "label": "Collector",
+        "subLabel": {
+          "preValidation": "Verkada and storage settings",
+          "postValidation": "Done"
+        },
+        "bladeTitle": "Collector settings",
+        "visible": "[basics('components').collector]",
+        "elements": [
+          {
+            "name": "flexRegions",
+            "type": "Microsoft.Solutions.ArmApiControl",
+            "request": {
+              "method": "GET",
+              "path": "[concat(subscription().id, '/providers/Microsoft.Web/geoRegions?api-version=2024-04-01&sku=FlexConsumption')]"
+            }
+          },
+          {
+            "name": "region",
+            "type": "Microsoft.Common.DropDown",
+            "label": "Azure region",
+            "toolTip": "Only regions that currently offer Azure Functions Flex Consumption are listed. Pick the one nearest your Verkada organization.",
+            "filter": true,
+            "constraints": {
+              "required": true,
+              "allowedValues": "[map(steps('collector').flexRegions.value, (item) => parse(concat('{\"label\":\"', item.name, '\",\"value\":\"', toLower(replace(item.name, ' ', '')), '\"}')))]"
+            },
+            "visible": true
+          },
+          {
+            "name": "verkadaRegion",
+            "type": "Microsoft.Common.DropDown",
+            "label": "Verkada organization region",
+            "toolTip": "The region your Verkada organization was created in. An API key only works in its own region.",
+            "defaultValue": "United States (api.verkada.com)",
+            "constraints": {
+              "required": true,
+              "allowedValues": [
+                {
+                  "label": "United States (api.verkada.com)",
+                  "value": "US"
+                },
+                {
+                  "label": "United States, Ohio (api.oh.verkada.com)",
+                  "value": "OHIO"
+                },
+                {
+                  "label": "Europe (api.eu.verkada.com)",
+                  "value": "EU"
+                },
+                {
+                  "label": "Australia (api.au.verkada.com)",
+                  "value": "AU"
+                },
+                {
+                  "label": "US GovCloud (api.verkadagov.com)",
+                  "value": "GOV"
+                }
+              ]
+            },
+            "visible": true
+          },
+          {
+            "name": "apiKey",
+            "type": "Microsoft.Common.PasswordBox",
+            "label": {
+              "password": "Verkada API key",
+              "confirmPassword": "Confirm Verkada API key"
+            },
+            "toolTip": "Create it in Verkada Command: Admin > Verkada API > + New API Key, with Core read-only permission. It is stored only in Key Vault.",
+            "constraints": {
+              "required": true,
+              "regex": "^\\S{16,}$",
+              "validationMessage": "Paste the whole API key (no spaces)."
+            },
+            "options": {
+              "hideConfirmation": true
+            },
+            "visible": true
+          },
+          {
+            "name": "retention",
+            "type": "Microsoft.Common.DropDown",
+            "label": "Keep audit logs for",
+            "toolTip": "Audit events older than this are deleted automatically. Choose to match your audit policy.",
+            "defaultValue": "1 year",
+            "constraints": {
+              "required": true,
+              "allowedValues": [
+                {
+                  "label": "30 days",
+                  "value": 30
+                },
+                {
+                  "label": "90 days",
+                  "value": 90
+                },
+                {
+                  "label": "180 days",
+                  "value": 180
+                },
+                {
+                  "label": "1 year",
+                  "value": 365
+                },
+                {
+                  "label": "2 years",
+                  "value": 730
+                },
+                {
+                  "label": "3 years",
+                  "value": 1095
+                },
+                {
+                  "label": "5 years",
+                  "value": 1825
+                },
+                {
+                  "label": "7 years",
+                  "value": 2555
+                },
+                {
+                  "label": "Keep forever",
+                  "value": -1
+                }
+              ]
+            },
+            "visible": true
+          },
+          {
+            "name": "freeTier",
+            "type": "Microsoft.Common.OptionsGroup",
+            "label": "Use Cosmos DB free tier?",
+            "toolTip": "Free tier: the first 1000 RU/s and 25 GB are free for the life of the account. Only one free-tier account is allowed per subscription.",
+            "defaultValue": "Yes",
+            "constraints": {
+              "allowedValues": [
+                {
+                  "label": "Yes",
+                  "value": true
+                },
+                {
+                  "label": "No",
+                  "value": false
+                }
+              ],
+              "required": true
+            },
+            "visible": true
+          },
+          {
+            "name": "freeTierNote",
+            "type": "Microsoft.Common.InfoBox",
+            "visible": true,
+            "options": {
+              "icon": "Info",
+              "text": "Choose No if this subscription already has a free-tier Cosmos DB account, or the deployment fails. No uses Cosmos DB serverless, billed for the work done and storage used (small at this volume). Long retention can grow past the free 25 GB; extra storage is billed per GB."
+            }
+          }
+        ]
+      },
+      {
+        "name": "visualization",
+        "label": "Visualization",
+        "subLabel": {
+          "preValidation": "Dashboard settings",
+          "postValidation": "Done"
+        },
+        "bladeTitle": "Dashboard settings",
+        "visible": "[basics('components').visualization]",
+        "elements": [
+          {
+            "name": "adminEmail",
+            "type": "Microsoft.Common.TextBox",
+            "label": "Dashboard admin email",
+            "toolTip": "The first person invited to the dashboard. Their invitation link appears in the deployment outputs; invite others later in the portal.",
+            "placeholder": "name@company.com",
+            "constraints": {
+              "required": true,
+              "regex": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+              "validationMessage": "Enter an email address."
+            },
+            "visible": true
+          },
+          {
+            "name": "existingCosmos",
+            "type": "Microsoft.Solutions.ResourceSelector",
+            "label": "Cosmos DB account with the audit logs",
+            "toolTip": "The Cosmos DB account an earlier Collector deployment created (named verkada-cosmos-...).",
+            "resourceType": "Microsoft.DocumentDB/databaseAccounts",
+            "options": {
+              "filter": {
+                "subscription": "onBasics",
+                "location": "all"
+              }
+            },
+            "visible": "[not(basics('components').collector)]"
+          },
+          {
+            "name": "accessNote",
+            "type": "Microsoft.Common.InfoBox",
+            "visible": true,
+            "options": {
+              "icon": "Info",
+              "text": "Only invited people can open the dashboard (up to 25 on the free plan). They sign in with their Microsoft account. The dashboard runs in the nearest region that offers Azure Static Web Apps."
+            }
+          }
+        ]
+      }
+    ],
+    "outputs": {
+      "deployCollector": "[basics('components').collector]",
+      "deployVisualization": "[basics('components').visualization]",
+      "location": "[if(basics('components').collector, steps('collector').region, location())]",
+      "verkadaRegion": "[if(basics('components').collector, steps('collector').verkadaRegion, 'US')]",
+      "verkadaApiKey": "[if(basics('components').collector, steps('collector').apiKey, '')]",
+      "retentionDays": "[if(basics('components').collector, steps('collector').retention, -1)]",
+      "cosmosFreeTier": "[if(basics('components').collector, steps('collector').freeTier, true)]",
+      "dashboardAdminEmail": "[if(basics('components').visualization, steps('visualization').adminEmail, '')]",
+      "existingCosmosAccountId": "[if(and(basics('components').visualization, not(basics('components').collector)), steps('visualization').existingCosmos.id, '')]"
+    }
+  }
+}

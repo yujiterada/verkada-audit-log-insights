@@ -1,0 +1,23 @@
+{
+  "routes": [
+    { "route": "/.auth/login/x", "statusCode": 404 },
+    { "route": "/.auth/login/twitter", "statusCode": 404 },
+    { "route": "/denied.html", "allowedRoles": ["anonymous"] },
+    { "route": "/style.css", "allowedRoles": ["anonymous"] },
+    { "route": "/api/*", "allowedRoles": ["reviewer"] },
+    { "route": "/*", "allowedRoles": ["reviewer"] }
+  ],
+  "responseOverrides": {
+    "401": { "redirect": "/.auth/login/aad?post_login_redirect_uri=/", "statusCode": 302 },
+    "403": { "rewrite": "/denied.html", "statusCode": 403 }
+  },
+  "platform": { "apiRuntime": "node:22" },
+  "globalHeaders": {
+    "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Cache-Control": "no-cache"
+  },
+  "mimeTypes": { ".json": "application/json" }
+}

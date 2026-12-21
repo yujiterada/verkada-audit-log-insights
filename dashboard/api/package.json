@@ -1,0 +1,7 @@
+{
+  "name": "verkada-dashboard-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Read-only API behind the Verkada usage dashboard. No dependencies: Cosmos DB is called over its REST API.",
+  "engines": { "node": ">=20" }
+}
