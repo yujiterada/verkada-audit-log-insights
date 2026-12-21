@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.python_packages/
+build/
+logs/
+local.settings.json
+.DS_Store
+node_modules/
