@@ -479,8 +479,7 @@
       "condition": "[parameters('deployVisualization')]",
       "type": "Microsoft.Authorization/roleAssignments",
       "apiVersion": "2022-04-01",
-      "scope": "[format('Microsoft.Web/staticSites/{0}', variables('dashboardName'))]",
-      "name": "[guid(resourceId('Microsoft.Web/staticSites', variables('dashboardName')), variables('scriptIdentityName'), variables('roles').contributor)]",
+      "name": "[guid(resourceGroup().id, variables('scriptIdentityName'), variables('roles').contributor)]",
       "properties": {
         "roleDefinitionId": "[subscriptionResourceId('Microsoft.Authorization/roleDefinitions', variables('roles').contributor)]",
         "principalId": "[if(parameters('deployVisualization'), reference(resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', variables('scriptIdentityName')), '2023-01-31').principalId, '')]",
@@ -545,7 +544,7 @@
       },
       "dependsOn": [
         "[resourceId('Microsoft.Web/staticSites/config', variables('dashboardName'), 'appsettings')]",
-        "[extensionResourceId(resourceId('Microsoft.Web/staticSites', variables('dashboardName')), 'Microsoft.Authorization/roleAssignments', guid(resourceId('Microsoft.Web/staticSites', variables('dashboardName')), variables('scriptIdentityName'), variables('roles').contributor))]"
+        "[resourceId('Microsoft.Authorization/roleAssignments', guid(resourceGroup().id, variables('scriptIdentityName'), variables('roles').contributor))]"
       ]
     }
   ],

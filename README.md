@@ -23,7 +23,8 @@ You choose one or both parts on the first page of the wizard.
 
 - **Azure:** permission to create resources **and grant roles** in the subscription: **Owner**, or
   **Contributor + User Access Administrator**. The template gives the Function access to Key Vault,
-  Storage and Cosmos DB, and the dashboard publisher access to the Static Web App.
+  Storage and Cosmos DB, and gives the dashboard publisher identity (`verkada-publisher-…`)
+  Contributor on the resource group so it can publish the dashboard and invite the admin.
 - **Verkada:** an API key with **Core read-only** permission (Verkada Command → Admin → Verkada API →
   + New API Key). It only works in the region your organization was created in.
 
@@ -124,7 +125,7 @@ To try a wizard change before merging, paste `createUiDefinition.json` into the
 | --- | --- |
 | Deployment fails on the Cosmos DB account mentioning free tier | The subscription already has a free-tier account: run again with free tier **No**. |
 | Deployment fails on the Key Vault: "already exists in deleted state" | Purge the deleted vault (see Delete everything), then run again. |
-| Deployment fails on `onedeploy` | Usually the Function's storage access wasn't active yet: run the button again with the same values. |
+| Deployment fails on `onedeploy` | The code package couldn't be downloaded: check the repo has a release (Releases, right side of the repo page) with `function.zip`. If it does, the Function's storage access wasn't active yet: run the button again with the same values. |
 | Deployment fails on `verkada-publish-dashboard-…` | Open that resource → Logs for the reason; run the button again. |
 | Dashboard says "You don't have access yet" | Accept your invitation, or invite yourself under Role management. |
 | No data after 15 minutes | Function App → Functions → `ingest_audit_logs` → Invocations. A 401 from Verkada means the key or the Verkada region is wrong. |

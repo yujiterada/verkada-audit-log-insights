@@ -104,7 +104,7 @@ Verkada API (region URL) ─► Function (timer 15 min, Python 3.11) ─► Cosm
 | S3 | Dashboard: every page and `/api/*` require the `reviewer` role; the API checks again. | Done |
 | S4 | Dashboard reads Cosmos DB with the read-only key, server-side only. | Done |
 | S5 | Strict security headers (CSP without inline scripts, no framing, no referrer). | Done |
-| S6 | Deployment script identity can only manage the Static Web App. | Built |
+| S6 | Dashboard publisher identity has Contributor on the resource group only (resource-level assignment on a Static Web App failed with RoleDefinitionDoesNotExist). | Built |
 
 ### Dashboard
 | ID | Requirement | Status |
