@@ -1,0 +1,90 @@
+# On every push to main: test, build the code packages, and publish them as the latest GitHub release.
+# The Deploy to Azure button installs whatever the latest release holds, so a push to main is what
+# new deployments (and re-runs of the button) pick up. Pull requests run the tests only.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Collector unit tests
+        run: |
+          pip install -r src/requirements.txt -r requirements-dev.txt
+          pytest -q
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Dashboard API tests
+        run: node --test tests/api_events.test.js
+
+      - name: Check the template and the wizard agree
+        run: python3 .github/scripts/check_templates.py
+
+      - name: ARM template test toolkit (advice only)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/Azure/arm-ttk.git "$env:RUNNER_TEMP/arm-ttk"
+          Import-Module "$env:RUNNER_TEMP/arm-ttk/arm-ttk/arm-ttk.psd1"
+          Test-AzTemplate -TemplatePath . -File azuredeploy.json
+          Test-AzTemplate -TemplatePath . -File createUiDefinition.json
+
+  release:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build function.zip (code + Linux Python packages, ready to run)
+        run: |
+          mkdir -p build/function
+          cp src/*.py src/host.json src/requirements.txt build/function/
+          pip install -r src/requirements.txt \
+            --target build/function/.python_packages/lib/site-packages \
+            --platform manylinux2014_x86_64 --python-version 3.11 --implementation cp --only-binary=:all:
+          (cd build/function && zip -qr ../function.zip .)
+
+      - name: Build dashboard.zip (page + API)
+        run: (cd dashboard && zip -qr ../build/dashboard.zip app api)
+
+      - name: Publish the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" build/function.zip build/dashboard.zip azuredeploy.json createUiDefinition.json \
+            --title "Build ${GITHUB_RUN_NUMBER}" \
+            --notes "Built from ${GITHUB_SHA::7}. The Deploy to Azure button installs the latest release." \
+            --latest
+
+      - name: Keep only the 10 newest releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 100 --json tagName,createdAt --jq 'sort_by(.createdAt) | reverse | .[10:] | .[].tagName' \
+            | xargs -r -n1 gh release delete --yes --cleanup-tag
