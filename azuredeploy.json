@@ -2,7 +2,7 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
   "contentVersion": "1.0.0.0",
   "metadata": {
-    "description": "Verkada Audit Log Visualizer: collector (Function + Cosmos DB + Key Vault) and invite-only dashboard (Static Web App)."
+    "description": "Verkada Audit Log Insights: collector (Function + Cosmos DB + Key Vault) and invite-only dashboard (Static Web App)."
   },
   "parameters": {
     "deployCollector": {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Verkada Audit Log Visualizer</title>
+<title>Verkada Audit Log Insights</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 <script src="/d3.min.js" defer></script>
@@ -13,7 +13,7 @@
 <div class="vk">
   <header id="top">
     <div class="vk-title">
-      <h1>Verkada Audit Log Visualizer</h1>
+      <h1>Verkada Audit Log Insights</h1>
     </div>
     <div class="vk-who"><span id="vk-user"></span>
       <button class="vk-icon-btn" type="button" id="vk-settings-btn" aria-label="Settings" title="Settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.86a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15.1 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
@@ -101,7 +101,7 @@
     <div class="vk-card" id="box-watch-users" data-embeddable>
       <div class="vk-head vk-box-head">
         <h3>Top viewers</h3>
-        <div class="vk-legend" aria-hidden="true"><span><i class="vk-sw-live"></i>Live</span><span><i class="vk-sw-warn"></i>Recorded</span></div>
+        <div class="vk-legend" aria-hidden="true"><span><i class="vk-sw-live"></i>Live</span><span><i class="vk-sw-warn"></i>History</span></div>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Top viewers" aria-describedby="info-top-viewers"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-top-viewers">Total watch time per user: live streams in blue ("Live Stream Started") plus recorded footage in orange ("Video History Streamed"), from each event's duration. The number is the total. Hover a name for the split; click to filter the page to them.</span></span>
       </div>
       <input class="vk-search" type="search" id="search-watch-users" data-for="bars-watch-users" placeholder="Search name or email" aria-label="Search users by watch time">

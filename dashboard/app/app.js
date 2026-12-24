@@ -1,4 +1,4 @@
-// Verkada Audit Log Visualizer.
+// Verkada Audit Log Insights.
 // A small runtime (params, calcs, draws) plus data loading from /api/events. The calcs and draws below
 // it are the same as the approved preview.
 'use strict';
@@ -440,7 +440,7 @@ const dash = (() => {
   bars('bars-users', {calc: 'by_user', key: 'user_label', param: 'user', empty: 'No events in this range.'});
   bars('bars-watch-users', {calc: 'by_watch_user', key: 'user_label', param: 'user', value: 'watch_seconds', show: dur,
     stack: [['live_seconds', dash.colors[0]], ['history_seconds', 'var(--color-warn)']],
-    extra: (r) => `live ${dur(r.live_seconds)} (${fmt(r.views)} stream${r.views === 1 ? '' : 's'}) + recorded ${dur(r.history_seconds)} (${fmt(r.history_views)} view${r.history_views === 1 ? '' : 's'}) = ${dur(r.watch_seconds)}`,
+    extra: (r) => `live ${dur(r.live_seconds)} (${fmt(r.views)} stream${r.views === 1 ? '' : 's'}) + history ${dur(r.history_seconds)} (${fmt(r.history_views)} view${r.history_views === 1 ? '' : 's'}) = ${dur(r.watch_seconds)}`,
     empty: 'No live or recorded viewing in this range.'});
   bars('bars-watch-cameras', {calc: 'by_watch_camera', key: 'device_label', filterKey: 'device_name', param: 'camera', value: 'watch_seconds', show: dur,
     extra: (r) => `${fmt(r.views)} live streams`, empty: 'No live streams in this range.'});

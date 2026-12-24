@@ -1,4 +1,4 @@
-# Verkada Audit Log Visualizer — Summary & PRD
+# Verkada Audit Log Insights — Summary & PRD
 
 Repository: `github.com/yujiterada/verkada-audit-log-insights` (public). Owner: yuji.terada@lvl-37.com.
 Last updated: 20 Dec 2026.
@@ -109,7 +109,7 @@ Verkada API (region URL) ─► Function (timer 15 min, Python 3.11) ─► Cosm
 ### Dashboard
 | ID | Requirement | Status |
 | --- | --- | --- |
-| D1 | Title "Verkada Audit Log Visualizer"; signed-in user and Sign out. | Done |
+| D1 | Title "Verkada Audit Log Insights"; signed-in user and Sign out. | Done |
 | D2 | Datadog-style timeline: presets 15m–1 month, calendar, back/forward, zoom out, refresh; ~90–150 bars at "nice" intervals; hover; drag or click to zoom (min 1 minute). | Done |
 | D3 | "unknown" for missing values; users as "name (email)". | Done |
 | D4 | Boxes with bar lists, search per box, click to filter, chips to undo; filters in the URL. | Done |

@@ -6,7 +6,7 @@
     "config": {
       "isWizard": true,
       "basics": {
-        "description": "**Verkada Audit Log Visualizer** collects your Verkada audit logs every 15 minutes into your own Azure subscription and shows them on an invite-only dashboard. Everything is created in the resource group you choose here, so deleting that group removes it all.",
+        "description": "**Verkada Audit Log Insights** collects your Verkada audit logs every 15 minutes into your own Azure subscription and shows them on an invite-only dashboard. Everything is created in the resource group you choose here, so deleting that group removes it all.",
         "location": {
           "label": "Resource group region",
           "toolTip": "Where the resource group itself is recorded. The collector's region is chosen on the next page from the regions that support it."

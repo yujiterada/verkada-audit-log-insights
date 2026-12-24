@@ -1,4 +1,4 @@
-# Verkada Audit Log Visualizer
+# Verkada Audit Log Insights
 
 > Community project. Not affiliated with, endorsed by or supported by Verkada Inc. "Verkada" is a
 > trademark of Verkada Inc., used here only to describe what this tool works with.
