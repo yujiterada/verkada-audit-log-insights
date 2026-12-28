@@ -37,7 +37,7 @@ You choose one or both parts on the first page of the wizard.
 | Basics | Existing suffix (only to update) | Leave empty for a new deployment: it gets a new random suffix, so names never clash with recently deleted resources. To update a deployment, enter its suffix. |
 | Collector | Azure region | Lists only regions that currently offer Azure Functions Flex Consumption. |
 | Collector | Verkada organization region | Sets the API address: US `api.verkada.com`, Ohio `api.oh.verkada.com`, EU `api.eu.verkada.com`, Australia `api.au.verkada.com`, GovCloud `api.verkadagov.com`. |
-| Collector | Verkada API key | Hidden as you type; stored only in Key Vault. |
+| Collector | Verkada API key | Hidden as you type; stored only in Key Vault. When updating, leave it blank to keep the current key. |
 | Collector | Keep audit logs for | 30 days to 7 years, or forever. Older events are deleted automatically. |
 | Collector | Use Cosmos DB free tier? | Yes = first 1000 RU/s and 25 GB free. Only one per subscription: choose **No** if the subscription already has one (No = serverless, pay per use). |
 | Visualization | Dashboard admin email | Invited automatically; the invitation link is in the deployment outputs. |
@@ -65,7 +65,8 @@ provider *Microsoft Entra ID*, their email, role `reviewer`, expiry up to 168 ho
 link. The free plan allows 25 invited users. Remove someone in the same place.
 
 **Change the API key or settings.** Run the button again with the same resource group, enter the
-deployment's suffix under "Existing suffix (only to update)", and the new values. Everything is updated
+deployment's suffix under "Existing suffix (only to update)", and change what you need: the wizard shows
+the current settings, and a blank API key keeps the current one. Everything is updated
 in place and the data is kept. The suffix is in the deployment's Outputs as `nameSuffix`, and at the
 end of every resource name (`verkada-func-<suffix>`). (Or update secret `verkada-api-key` in
 the Key Vault; this needs the *Key Vault Secrets Officer* role.)
