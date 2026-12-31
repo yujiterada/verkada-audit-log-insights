@@ -20,8 +20,16 @@
       <a href="/.auth/logout?post_logout_redirect_uri=/">Sign out</a></div>
   </header>
 
+  <div class="vk-layout" id="vk-layout">
+  <aside class="vk-card vk-facets" id="vk-facets" aria-label="Facets">
+    <div class="vk-facets-head"><h2>Facets</h2></div>
+    <input class="vk-search" type="search" id="vk-facet-search" placeholder="Search facet values" aria-label="Search facet values">
+    <div class="vk-facet-groups dash-skeleton" data-draw="facets" data-source="facets"></div>
+  </aside>
+  <div class="vk-main">
   <section class="vk-card" id="timeline" aria-label="Timeline and time range">
     <div class="vk-tl-head">
+      <button class="vk-btn vk-facets-btn" type="button" id="vk-facets-btn" aria-controls="vk-facets" aria-expanded="true"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" fill="none" stroke="currentColor"/><path d="M5.5 2.5v11" stroke="currentColor"/></svg>Facets</button>
       <div class="vk-tl-tools">
         <div class="vk-picker-wrap">
           <span class="vk-tz" id="vk-tz"></span>
@@ -54,7 +62,6 @@
     </div>
     <div class="vk-chart vk-tl dash-skeleton" data-draw="timeline" data-source="by_time"></div>
     <p class="vk-status" id="vk-status" role="status" aria-live="polite" hidden></p>
-    <div class="vk-chips" data-draw="chips" aria-label="Active filters"></div>
   </section>
 
   <section class="vk-grid" id="breakdowns" aria-label="Breakdowns">
@@ -63,7 +70,6 @@
         <h3>Busiest sites</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Busiest sites" aria-describedby="info-busiest-sites"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-busiest-sites">Number of events at each site, counting events tied to a camera or other device. Click a site to filter the page to it.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-sites" data-for="bars-sites" placeholder="Search sites" aria-label="Search sites">
       <div class="vk-bars dash-skeleton" data-draw="bars-sites" data-source="by_site"></div>
     </div>
     <div class="vk-card" id="box-events" data-embeddable>
@@ -71,7 +77,6 @@
         <h3>Event types</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Event types" aria-describedby="info-event-types"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-event-types">Number of events of each type, such as logins, live streams and footage views. Click a type to filter the page to it.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-events" data-for="bars-events" placeholder="Search event types" aria-label="Search event types">
       <div class="vk-bars dash-skeleton" data-draw="bars-events" data-source="by_event"></div>
     </div>
     <div class="vk-card" id="box-users" data-embeddable>
@@ -79,7 +84,6 @@
         <h3>Most active users</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most active users" aria-describedby="info-most-active-users"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-active-users">Number of events by each user. Click a user to filter the page to them.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-users" data-for="bars-users" placeholder="Search name or email" aria-label="Search users">
       <div class="vk-bars dash-skeleton" data-draw="bars-users" data-source="by_user"></div>
     </div>
     <div class="vk-card" id="box-watch-sites" data-embeddable>
@@ -87,7 +91,6 @@
         <h3>Most watched sites</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most watched sites" aria-describedby="info-most-watched-sites"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-watched-sites">Total live-stream watch time at each site, from "Live Stream Started" durations. Click a site to see who watched there.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-watch-sites" data-for="bars-watch-sites" placeholder="Search sites" aria-label="Search sites by watch time">
       <div class="vk-bars dash-skeleton" data-draw="bars-watch-sites" data-source="by_watch_site"></div>
     </div>
     <div class="vk-card" id="box-watch-cameras" data-embeddable>
@@ -95,7 +98,6 @@
         <h3>Most watched cameras</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Most watched cameras" aria-describedby="info-most-watched-cameras"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-most-watched-cameras">Total live-stream watch time per camera, shown as device name (camera name). Click a camera to see who watched it.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-watch-cameras" data-for="bars-watch-cameras" placeholder="Search cameras" aria-label="Search cameras by watch time">
       <div class="vk-bars dash-skeleton" data-draw="bars-watch-cameras" data-source="by_watch_camera"></div>
     </div>
     <div class="vk-card" id="box-watch-users" data-embeddable>
@@ -104,7 +106,6 @@
         <div class="vk-legend" aria-hidden="true"><span><i class="vk-sw-live"></i>Live</span><span><i class="vk-sw-warn"></i>History</span></div>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Top viewers" aria-describedby="info-top-viewers"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-top-viewers">Total watch time per user: live streams in blue ("Live Stream Started") plus recorded footage in orange ("Video History Streamed"), from each event's duration. The number is the total. Hover a name for the split; click to filter the page to them.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-watch-users" data-for="bars-watch-users" placeholder="Search name or email" aria-label="Search users by watch time">
       <div class="vk-bars dash-skeleton" data-draw="bars-watch-users" data-source="by_watch_user"></div>
     </div>
     <div class="vk-card" id="box-changes" data-embeddable>
@@ -112,7 +113,6 @@
         <h3>Settings changes</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Settings changes" aria-describedby="info-settings-changes"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-settings-changes">Events that created, updated, deleted, granted or revoked something (users, roles, devices, settings, API keys), per user. Hover a name to see what they changed; click to filter to them.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-changes" data-for="bars-changes" placeholder="Search name or email" aria-label="Search users who changed settings">
       <div class="vk-bars dash-skeleton" data-draw="bars-changes" data-source="by_change_user"></div>
     </div>
     <div class="vk-card" id="box-lookback" data-embeddable>
@@ -120,7 +120,6 @@
         <h3>Oldest footage viewed</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Oldest footage viewed" aria-describedby="info-oldest-footage-viewed"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-oldest-footage-viewed">How far back into recorded footage each user went, measured from when they watched it. Looking far back is worth a reason. Click a user to filter to them.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-lookback" data-for="bars-lookback" placeholder="Search name or email" aria-label="Search users by footage look-back">
       <div class="vk-bars dash-skeleton" data-draw="bars-lookback" data-source="by_lookback_user"></div>
     </div>
     <div class="vk-card" id="box-ip-spread" data-embeddable>
@@ -128,7 +127,6 @@
         <h3>Users on multiple IPs</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Users on multiple IPs" aria-describedby="info-users-on-multiple-ips"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-users-on-multiple-ips">Number of different IP addresses each user worked from (unknown and 127.0.0.1 left out). Many can mean a shared login or access from unusual places. Hover a name for the addresses.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-ip-spread" data-for="bars-ip-spread" placeholder="Search name or email" aria-label="Search users by number of IP addresses">
       <div class="vk-bars dash-skeleton" data-draw="bars-ip-spread" data-source="by_ip_spread"></div>
     </div>
     <div class="vk-card" id="box-ips" data-embeddable>
@@ -136,7 +134,6 @@
         <h3>Top IP addresses</h3>
         <span class="vk-info-wrap"><button class="vk-info" type="button" aria-label="About Top IP addresses" aria-describedby="info-top-ip-addresses"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1" fill="currentColor"/></svg></button><span class="vk-info-pop" role="tooltip" id="info-top-ip-addresses">Number of events from each IP address. 127.0.0.1 is Verkada's own system. Click an address to filter the page to it.</span></span>
       </div>
-      <input class="vk-search" type="search" id="search-ips" data-for="bars-ips" placeholder="Search IP addresses" aria-label="Search IP addresses">
       <div class="vk-bars dash-skeleton" data-draw="bars-ips" data-source="by_ip"></div>
     </div>
     <div class="vk-card vk-span2" id="box-hours" data-embeddable>
@@ -176,6 +173,8 @@
       <ul data-draw="rules"></ul>
     </details>
   </section>
+  </div>
+  </div>
 
 </div>
 

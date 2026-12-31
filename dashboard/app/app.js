@@ -81,8 +81,8 @@ const dash = (() => {
     '1w': [7 * DAY, 'Past 7 Days'], '15d': [15 * DAY, 'Past 15 Days'], '1mo': [30 * DAY, 'Past 1 Month'],
   };
   const DEFAULT_RANGE = '1w';
-  const KEYS = ['range', 'start', 'end', 'user', 'event', 'camera', 'site', 'ip', 'hour'];
-  const defaults = () => slide({range: DEFAULT_RANGE, start: '', end: '', user: '', event: '', camera: '', site: '', ip: '', hour: ''});
+  const KEYS = ['range', 'start', 'end', 'user', 'event', 'camera', 'site', 'ip', 'hour', 'fx'];
+  const defaults = () => slide({range: DEFAULT_RANGE, start: '', end: '', user: '', event: '', camera: '', site: '', ip: '', hour: '', fx: {}});
   // For a preset, start/end follow the clock; a custom range (calendar, drag, back/forward) keeps its own.
   function slide(p) {
     if (p.range && RANGES[p.range]) {
@@ -100,6 +100,9 @@ const dash = (() => {
     if (![...h.keys()].length) return;
     const p = {...defaults(), range: '', start: '', end: ''};
     KEYS.forEach((k) => { if (h.has(k)) p[k] = k === 'hour' && h.get(k) !== '' ? Number(h.get(k)) : h.get(k); });
+    // Facet filters: {field: {in: [...]}} (only these) or {field: {ex: [...]}} (all but these).
+    try { p.fx = h.has('fx') ? JSON.parse(h.get('fx')) || {} : {}; } catch (e) { p.fx = {}; }
+    if (typeof p.fx !== 'object' || Array.isArray(p.fx)) p.fx = {};
     if (!p.range && !p.start) p.range = DEFAULT_RANGE;
     P = slide(p);
   };
@@ -107,6 +110,7 @@ const dash = (() => {
     const h = new URLSearchParams();
     KEYS.forEach((k) => {
       if (P.range && (k === 'start' || k === 'end')) return;     // a preset is saved as e.g. range=1h
+      if (k === 'fx') { if (P.fx && Object.keys(P.fx).length) h.set('fx', JSON.stringify(P.fx)); return; }
       if (P[k] !== '' && P[k] != null) h.set(k, P[k]);
     });
     history.replaceState(null, '', `${location.pathname}${location.search}#${h}`);
@@ -241,6 +245,12 @@ const dash = (() => {
         if (p.site && !skip.includes('site') && r.device_site_name !== p.site) return false;
         if (p.ip && !skip.includes('ip') && r.ip_address !== p.ip) return false;
         if (p.hour !== '' && p.hour != null && !skip.includes('hour') && localHour(r.timestamp) !== Number(p.hour)) return false;
+        for (const f in p.fx || {}) {
+          if (skip.includes(`f:${f}`)) continue;
+          const sel = p.fx[f], v = String(r[f]);
+          if (sel.in && !sel.in.includes(v)) return false;
+          if (sel.ex && sel.ex.includes(v)) return false;
+        }
         return true;
       });
     };
@@ -309,6 +319,11 @@ const dash = (() => {
       .map(([user_label, x]) => ({user_label, ...x}))
       .sort((a, b) => b.n - a.n || a.user_label.localeCompare(b.user_label))});
 
+  // Facet panel (Datadog style): each field's values with counts, every filter applied except that facet's own.
+  VK.FACETS = [['user_label', 'User'], ['event_name', 'Event type'], ['device_site_name', 'Site'], ['device_label', 'Camera'], ['ip_address', 'IP address']];
+  dash.calc('facets', {inputs: ['events'], title: 'Facet values',
+    description: 'For each facet field, events per value with every filter except that facet\'s own selection.',
+    fn: (events) => Object.fromEntries(VK.FACETS.map(([f]) => [f, VK.count(VK.filter(events, dash.params(), [`f:${f}`]), f)]))});
   dash.calc('by_event', {inputs: ['events'], title: 'Events per type',
     description: 'Events per event type (pk), with every filter except the event filter.',
     fn: (events) => VK.count(VK.filter(events, dash.params(), ['event']), 'event_name')});
@@ -397,8 +412,119 @@ const dash = (() => {
       b.addEventListener('click', () => dash.setParams({[k]: ''}));
       return b;
     });
+    const names = Object.fromEntries(VK.FACETS);
+    Object.entries(p.fx || {}).forEach(([f, sel]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'vk-chip';
+      const vals = sel.in || sel.ex || [];
+      b.textContent = `${names[f] || f}${sel.ex ? ' is not' : ''}: ${vals.slice(0, 3).join(', ')}${vals.length > 3 ? ` +${vals.length - 3}` : ''}  ✕`;
+      b.title = vals.join(', ');
+      b.setAttribute('aria-label', `Remove ${names[f] || f} facet filter`);
+      b.addEventListener('click', () => setFacet(f, null));
+      chips.push(b);
+    });
     el.replaceChildren(...chips);
   });
+
+  // ---- Facet panel ----
+  // Checked = shown. Untick a value to exclude it; click a value's name to show only it (click again for all).
+  const setFacet = (f, sel) => {
+    const fx = {...(dash.params().fx || {})};
+    if (!sel || !(sel.in || sel.ex || []).length) delete fx[f]; else fx[f] = sel;
+    dash.setParams({fx});
+  };
+  const toggleValue = (f, v) => {
+    const sel = (dash.params().fx || {})[f];
+    if (!sel) return setFacet(f, {ex: [v]});
+    const k = sel.in ? 'in' : 'ex', list = sel[k];
+    setFacet(f, {[k]: list.includes(v) ? list.filter((x) => x !== v) : [...list, v]});
+  };
+  const onlyValue = (f, v) => {
+    const sel = (dash.params().fx || {})[f];
+    setFacet(f, sel && sel.in && sel.in.length === 1 && sel.in[0] === v ? null : {in: [v]});
+  };
+  const FACET_SHOW = 8;
+  const facetOpen = {}, facetMore = {};
+  dash.draw('facets', (el) => {
+    const d = dash.data('facets');
+    if (!ready(el, d)) { el.replaceChildren(note(failText(d))); return; }
+    const q = (document.getElementById('vk-facet-search')?.value || '').trim().toLowerCase();
+    const fx = dash.params().fx || {};
+    const groups = VK.FACETS.map(([f, name]) => {
+      const sel = fx[f];
+      const checked = (v) => !sel || (sel.in ? sel.in.includes(v) : !sel.ex.includes(v));
+      let vals = d.data[f].map((r) => ({v: String(r[f]), n: r.n}));
+      // keep chosen values listed even when nothing matches them now
+      (sel ? sel.in || sel.ex : []).forEach((v) => { if (!vals.some((x) => x.v === v)) vals.push({v, n: 0}); });
+      if (q) vals = vals.filter((x) => x.v.toLowerCase().includes(q));
+      if (q && !vals.length) return null;
+      const g = document.createElement('div'); g.className = 'vk-facet';
+      const head = document.createElement('div'); head.className = 'vk-facet-head';
+      const open = q ? true : facetOpen[f] !== false;
+      const tog = document.createElement('button'); tog.type = 'button'; tog.className = 'vk-facet-toggle';
+      tog.setAttribute('aria-expanded', String(open));
+      const caret = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      caret.setAttribute('viewBox', '0 0 16 16'); caret.setAttribute('class', 'vk-facet-caret'); caret.setAttribute('aria-hidden', 'true');
+      caret.innerHTML = '<path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      tog.append(caret, document.createTextNode(name));
+      tog.addEventListener('click', () => { facetOpen[f] = !open; dash.draw('facets'); });
+      head.append(tog);
+      if (sel) {
+        const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'vk-facet-reset'; reset.textContent = 'Reset';
+        reset.setAttribute('aria-label', `Show all ${name} values`);
+        reset.addEventListener('click', () => setFacet(f, null));
+        head.append(reset);
+      }
+      g.append(head);
+      if (open) {
+        const list = document.createElement('div'); list.className = 'vk-facet-list';
+        const all = q || facetMore[f];
+        // chosen values first among the shown ones, so they never hide behind "Show more"
+        const ordered = sel ? [...vals.filter((x) => !checked(x.v) || sel.in), ...vals.filter((x) => !(!checked(x.v) || sel.in))] : vals;
+        (all ? ordered : ordered.slice(0, FACET_SHOW)).forEach(({v, n}) => {
+          const row = document.createElement('div'); row.className = 'vk-facet-row' + (checked(v) ? '' : ' is-off');
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = checked(v);
+          cb.setAttribute('aria-label', `${checked(v) ? 'Exclude' : 'Include'} ${name} ${v}`);
+          cb.addEventListener('change', () => toggleValue(f, v));
+          const lab = document.createElement('button'); lab.type = 'button'; lab.className = 'vk-facet-val'; lab.textContent = v;
+          lab.title = `Show only ${v}`;
+          lab.addEventListener('click', () => onlyValue(f, v));
+          const cnt = Object.assign(document.createElement('span'), {className: 'vk-facet-n', textContent: n ? fmt(n) : '–'});
+          row.append(cb, lab, cnt);
+          list.append(row);
+        });
+        if (!vals.length) list.append(note('No values in this range.'));
+        if (!q && vals.length > FACET_SHOW) {
+          const more = document.createElement('button'); more.type = 'button'; more.className = 'vk-facet-more';
+          more.textContent = facetMore[f] ? 'Show less' : `Show all ${fmt(vals.length)}`;
+          more.addEventListener('click', () => { facetMore[f] = !facetMore[f]; dash.draw('facets'); });
+          list.append(more);
+        }
+        g.append(list);
+      }
+      return g;
+    }).filter(Boolean);
+    el.replaceChildren(...(groups.length ? groups : [note('No facet values match.')]));
+  });
+  document.getElementById('vk-facet-search')?.addEventListener('input', () => dash.draw('facets'));
+  // Hide / show the panel; the choice is remembered in this browser.
+  (() => {
+    const layout = document.getElementById('vk-layout'), btn = document.getElementById('vk-facets-btn');
+    if (!layout || !btn) return;
+    let open = window.matchMedia('(min-width: 900px)').matches;
+    try { const saved = localStorage.getItem('vk-facets-open'); if (saved !== null) open = saved === '1'; } catch (e) { /* storage unavailable */ }
+    const apply = () => {
+      layout.classList.toggle('is-facets-hidden', !open);
+      btn.setAttribute('aria-expanded', String(open));
+      btn.title = open ? 'Hide facets' : 'Show facets';
+    };
+    apply();
+    btn.addEventListener('click', () => {
+      open = !open; apply();
+      try { localStorage.setItem('vk-facets-open', open ? '1' : '0'); } catch (e) { /* kept for this visit */ }
+      dash.redraw();                                      // charts take the new width
+    });
+  })();
 
   // Bar list boxes: label, bar, count. Clicking a bar filters the whole page.
   const dur = (s) => {

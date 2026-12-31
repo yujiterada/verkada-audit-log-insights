@@ -66,10 +66,8 @@ body { padding: 24px clamp(12px, 3vw, 40px) 48px; }
   .vk-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--vk-gap); }
   /* Boxes side by side share row lines (title, description, search, list), so their parts line up. */
   @supports (grid-template-rows: subgrid) {
-    .vk-grid > .vk-card { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: var(--cds-gap-sm); align-content: start; }
+    .vk-grid > .vk-card { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: var(--cds-gap-sm); align-content: start; }
     .vk-grid > .vk-card > .vk-sub { align-self: start; }
-    .vk-grid > .vk-card > .vk-search { align-self: start; }
-    .vk-grid > .vk-card > .vk-chart { grid-row: span 2; }
   }
   /* One shared set of columns for every row, so labels, bars and values line up down the box. */
   .vk-bars { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(40px, 1fr) max-content; column-gap: var(--cds-gap-sm); row-gap: 4px; align-content: start; max-height: 300px; overflow-y: auto; min-height: 120px; }
@@ -194,3 +192,32 @@ body { padding: 24px clamp(12px, 3vw, 40px) 48px; }
 .vk-spacer { flex: 1; }
 .vk-btn-primary { background: var(--vk-accent); color: #fff; border-color: var(--vk-accent); }
 .vk-btn-quiet { background: none; border-color: transparent; color: var(--color-fg-muted); padding-left: 0; }
+
+/* ---- Facet panel (Datadog style), hideable ---- */
+.vk-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--cds-gap-lg); align-items: start; }
+.vk-layout.is-facets-hidden { grid-template-columns: minmax(0, 1fr); }
+.vk-layout.is-facets-hidden .vk-facets { display: none; }
+.vk-main { display: flex; flex-direction: column; gap: var(--cds-gap-lg); min-width: 0; }
+.vk-facets { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; padding: var(--cds-pad-md); }
+.vk-facets-head h2 { font-size: var(--cds-font-size-body); }
+.vk-facet-groups { display: flex; flex-direction: column; }
+.vk-facet { border-top: 1px solid var(--color-border-line); padding: 6px 0; }
+.vk-facet-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.vk-facet-toggle { all: unset; cursor: pointer; display: flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); padding: 4px 0; flex: 1; }
+.vk-facet-toggle:focus-visible, .vk-facet-val:focus-visible, .vk-facet-reset:focus-visible, .vk-facet-more:focus-visible { outline: 2px solid var(--vk-accent); outline-offset: 1px; border-radius: 3px; }
+.vk-facet-caret { width: 14px; height: 14px; flex: none; color: var(--color-fg-muted); transition: transform .12s ease; }
+.vk-facet-toggle[aria-expanded="true"] .vk-facet-caret { transform: rotate(90deg); }
+.vk-facet-reset, .vk-facet-more { all: unset; cursor: pointer; font-size: var(--cds-font-size-caption); color: var(--vk-accent); }
+.vk-facet-more { margin: 4px 0 0 24px; }
+.vk-facet-list { display: flex; flex-direction: column; padding: 2px 0 4px; }
+.vk-facet-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 2px; border-radius: 4px; font-size: var(--cds-font-size-caption); }
+.vk-facet-row:hover { background: var(--color-bg); }
+.vk-facet-row input { margin: 0; accent-color: var(--vk-accent); cursor: pointer; }
+.vk-facet-val { all: unset; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vk-facet-row.is-off .vk-facet-val { color: var(--color-fg-muted); text-decoration: line-through; }
+.vk-facet-n { color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+.vk-tl-head { justify-content: space-between; }
+.vk-facets-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; box-sizing: border-box; }
+.vk-facets-btn svg { width: 15px; height: 15px; }
+.vk-facets-btn[aria-expanded="true"] { border-color: var(--vk-accent); color: var(--vk-accent); }
+@media (max-width: 899px) { .vk-layout { grid-template-columns: minmax(0, 1fr); } .vk-facets { position: static; max-height: 420px; } }
