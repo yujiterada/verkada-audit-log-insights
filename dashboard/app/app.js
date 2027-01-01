@@ -504,7 +504,7 @@ const dash = (() => {
       }
       return g;
     }).filter(Boolean);
-    el.replaceChildren(...(groups.length ? groups : [note('No facet values match.')]));
+    el.replaceChildren(...(groups.length ? groups : [note('No filter values match.')]));
   });
   document.getElementById('vk-facet-search')?.addEventListener('input', () => dash.draw('facets'));
   // Hide / show the panel; the choice is remembered in this browser.
@@ -516,7 +516,7 @@ const dash = (() => {
     const apply = () => {
       layout.classList.toggle('is-facets-hidden', !open);
       btn.setAttribute('aria-expanded', String(open));
-      btn.title = open ? 'Hide facets' : 'Show facets';
+      btn.title = open ? 'Hide filters' : 'Show filters';
     };
     apply();
     btn.addEventListener('click', () => {
